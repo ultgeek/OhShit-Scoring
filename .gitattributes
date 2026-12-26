@@ -1,0 +1,7 @@
+# .gitattributes
+* text=auto
+*.js  text
+*.css text
+*.html text
+*.png binary
+*.webmanifest text
