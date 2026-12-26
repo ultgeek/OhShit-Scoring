@@ -143,8 +143,8 @@
   .finalrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}
   .rank{width:30px;color:var(--muted);font-weight:700;font-size:15px}
   .finalrow .card{flex:1;display:flex;align-items:center;justify-content:space-between}
-  .finalrow.winner{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a1626}
-  .finalrow.winner .card{border-color:var(--accent)}
+  .finalrow.winner{background:#ffe93b;color:#0a1626}
+  .finalrow.winner .card{background:#ffe93b;border-color:#ffe93b}
   .finalrow.winner .ftotal{color:#0a1626}
   .ftotal{font-weight:800;font-size:18px}
   .trophyc{font-size:22px}

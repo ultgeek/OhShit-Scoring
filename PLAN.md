@@ -6,6 +6,7 @@ Built first as a single-file HTML page, then packaged as a PWA installable on iP
 - **Working directory:** `F:\AI\Projects_WorkingFolders\OS_FR_ScoringApp`
 - **Live prototype:** `index.html` (vanilla JS + localStorage, mobile-first)
 - **PWA install (tonight):** local Node server on port **8042**, served at `http://192.168.1.250:8042`
+- **GitHub repo:** https://github.com/ultgeek/OhShit-Scoring
 
 ---
 
@@ -22,7 +23,7 @@ Built first as a single-file HTML page, then packaged as a PWA installable on iP
   - Bid 4, take 3 → **3**.
   - Bid 4, take 5 → **5**.
 - **Max cards cap:** entered max cards must be `≤ floor(52 / players)`.
-- **Total tricks check:** sum of all players' tricks taken must not exceed `cards × players`.
+- **Total tricks check:** sum of all players' tricks taken must not exceed `cards` (cards dealt to a single player); legacy check: `≤ cards × players`.
 - **Final:** ranked scoreboard, winner(s) highlighted, ties allowed (no tie-breaker).
 
 ---
@@ -38,7 +39,7 @@ Built first as a single-file HTML page, then packaged as a PWA installable on iP
 | `sw.js` | Service worker (offline caching) |
 | `icons/` | `icon-192.png`, `icon-512.png`, `apple-icon-180.png` |
 | `server.js` | Tiny Node static server for LAN / iPhone install |
-| `plan.md` | This plan |
+| `PLAN.md` | This plan |
 
 ---
 
@@ -47,7 +48,7 @@ Built first as a single-file HTML page, then packaged as a PWA installable on iP
 ### Phase 1 — Core scoring app (HTML prototype)
 1. [x] Ask for number of players (3–10) at start.
 2. [x] Enter a name for each player.
-3. [x] Round generation: cards dealt increment by 1 from 1 up to 10, then decrement back down to 1 (19 rounds).
+3. [x] Round generation: cards dealt increment by 1 from 1 up to the max, then decrement back down to 1 (`2 × max − 1` rounds).
 4. [x] Per-player **bid** entry, editable each round.
 5. [x] Per-player **tricks taken** entry after the round.
 6. [x] Tabulate round scores: 1 point per trick, **+10 bonus** on exact bid.
@@ -73,12 +74,14 @@ Built first as a single-file HTML page, then packaged as a PWA installable on iP
 22. [x] **Bid field** defaults to "0" (no placeholder helper text).
 23. [x] **Tricks field** defaults to blank (no placeholder helper text).
 24. [x] **"Tricks to claim"** counter above the tricks column (`cards − sum of tricks taken entered`).
+24a. [x] **"Total bid"** counter on the same line as "Tricks to claim" (sum of all players' entered bids for the round, live-updated).
 25. [x] **Record round disabled** whenever any error is displayed.
 25a. [x] **± stepper buttons** left/right of each bid & tricks field (touch-friendly 44px targets, clamp 0–cards).
 25e. [x] **Auto-fill 0** on empty tricks fields once the entered tricks total reaches the round's max (`cards`), so every player has a value and Record round unlocks.
 33. [x] **"Starting dealer" radio selection** on the setup page — a Dealer radio on the right of each player's name entry field (persisted as `dealer`; clamped when the player count shrinks).
 34. [x] **"Dealer" tag** next to the player's name on round scoring pages; dealer rotates one seat down the list each round, wrapping back to the first player: `(dealer + round) % players`.
 35. [x] **Score history table transposed** — players across the top as columns, one row per recorded round, with a "Total" row at the bottom (used on both the round page and final screen).
+35a. [x] **Winners highlighted bright yellow** on the final scores page (row + card background `#ffe93b`, dark text).
 
 ### Phase 4 — iPhone install (user steps)
 26. [ ] Connect iPhone to the same Wi-Fi as the PC.
@@ -88,6 +91,7 @@ Built first as a single-file HTML page, then packaged as a PWA installable on iP
 
 ### Phase 5 — Future / optional
 30. [ ] Permanent hosting (GitHub Pages / Netlify Drop / Cloudflare Pages) so it works off-LAN.
+     - Repo: https://github.com/ultgeek/OhShit-Scoring (public; enable Pages from `main` → `/ (root)` once pushed)
 31. [ ] Export/import score data (so data survives an origin/host change).
 32. [ ] (Later) Upgrade path to native iPhone app (Capacitor wrapper or SwiftUI rewrite).
 
@@ -97,5 +101,5 @@ Built first as a single-file HTML page, then packaged as a PWA installable on iP
 
 - **Scoring is derived, not stored twice:** totals are computed from `bids` + `tricks` for recorded rounds, so editing a past bid/trick recalculates correctly.
 - **Storage key:** `ohshitScoring.v2` (v2 added `style` + `maxCards`). SW cache bumped to `ohshit-v4` after splitting into `index.html` / `styles.css` / `app.js` and the blue accent re-theme.
-- **Default behavior:** bid empty, tricks default "0" on focus (visual only, reverts on blur if untouched).
+- **Default behavior:** bid defaults to "0", tricks stay blank until entered (no placeholder helper text).
 - **Data caveat:** localStorage is per-origin — data entered at `192.168.1.250:8042` won't carry to a future hosted URL (see task #31).

@@ -234,10 +234,18 @@ function renderGame(){
   });
   const claim = cards - tricksSum;
 
+  let bidSum = 0;
+  state.players.forEach((_, p) => {
+    const b = state.bids[r][p];
+    if(b != null) bidSum += b;
+  });
+
   html += `
     <div class="claimbox">
       <span>Tricks to claim</span>
       <b id="claimVal">${claim}</b>
+      <span>Total bid</span>
+      <b id="bidSumVal">${bidSum}</b>
     </div>`;
 
   state.players.forEach((name, p) => {
@@ -342,6 +350,14 @@ function renderGame(){
         if(filled) save();
       }
       document.getElementById("claimVal").textContent = cards - sum;
+      // refresh total bid counter
+      let bsum = 0;
+      state.players.forEach((_, q) => {
+        const bb = state.bids[r] ? state.bids[r][q] : null;
+        if(bb != null) bsum += bb;
+      });
+      const bsv = document.getElementById("bidSumVal");
+      if(bsv) bsv.textContent = bsum;
     };
     bidIn.addEventListener("input", () => { update(); validateRound(); });
     trickIn.addEventListener("input", () => { update(); validateRound(); });
